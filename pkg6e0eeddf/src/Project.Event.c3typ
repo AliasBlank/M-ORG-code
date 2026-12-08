@@ -1,0 +1,118 @@
+/**
+ * A calendar event: added by the user, or imported from Google Calendar. The event title is stored in `name`.
+ * Meeting docs and project start and target dates also appear on the calendar without an event record; see
+ * {@link #calendar}.
+ */
+@db(index=['startsAt'])
+entity type Project.Event {
+
+  /**
+   * The project the event belongs to. Imported Google Calendar events that match no project have none until the
+   * user picks one.
+   */
+  project: Project
+
+  /**
+   * What the event is; its label on the calendar.
+   */
+  eventKind: !string enum Project.Event.Kind
+
+  /**
+   * When the event starts. For all-day events, midnight UTC of the first day.
+   */
+  startsAt: !datetime
+
+  /**
+   * When the event ends. For all-day events, midnight UTC of the day after the last day; not set for a
+   * single-day all-day event.
+   */
+  endsAt: datetime
+
+  /**
+   * The event lasts whole days rather than a time range.
+   */
+  allDay: boolean
+
+  /**
+   * Where the event takes place, such as a room or a video-call link.
+   */
+  location: string
+
+  /**
+   * Details about the event.
+   */
+  description: string
+
+  /**
+   * Where the record came from.
+   */
+  origin: !string enum Project.Event.Origin
+
+  /**
+   * The Google Calendar event UID for imported events, so a sync updates the same record.
+   */
+  externalId: string
+
+  /**
+   * Most calendar items {@link #calendar} returns for one range, and most events one Google Calendar sync stores.
+   */
+  MAX_CALENDAR_ITEMS: const int = 3000
+
+  /**
+   * Days before today that a Google Calendar sync imports.
+   */
+  SYNC_PAST_DAYS: const int = 60
+
+  /**
+   * Days after today that a Google Calendar sync imports.
+   */
+  SYNC_FUTURE_DAYS: const int = 365
+
+  /**
+   * Returns everything to show on the calendar between two times: events, meeting docs (on their meeting date),
+   * and project start and target dates, each with its project and color.
+   *
+   * @param rangeStart
+   *          Start of the visible range.
+   * @param rangeEnd
+   *          End of the visible range.
+   * @return The calendar items that overlap the range, earliest first.
+   */
+  calendar: function(rangeStart: !datetime, rangeEnd: !datetime): [Project.Event.CalendarItem] js-server
+
+  /**
+   * Connects Google Calendar through the calendar's "Secret address in iCal format" (Google Calendar › Settings ›
+   * the calendar › Integrate calendar), imports its events, and stores the address as a secret. Each imported event
+   * is assigned to the project whose name or {@link Project#calendarKeywords} appear in its title or description.
+   *
+   * @param icalUrl
+   *          The calendar's secret or public iCal address on calendar.google.com.
+   * @return What the first sync imported.
+   */
+  connectGoogleCalendar: function(icalUrl: !string): Project.Event.SyncResult py
+
+  /**
+   * Re-imports the connected Google Calendar: adds new events, updates changed ones, and removes deleted ones.
+   *
+   * @return What the sync changed.
+   */
+  syncGoogleCalendar: function(): Project.Event.SyncResult py
+
+  /**
+   * Reports whether Google Calendar is connected and when it was last synced. Never returns the calendar address.
+   */
+  googleCalendarStatus: function(): Project.Event.GoogleCalendarStatus js-server
+
+  /**
+   * Forgets the Google Calendar address and removes the events imported from it.
+   *
+   * @return The number of imported events removed.
+   */
+  disconnectGoogleCalendar: function(): int js-server
+
+  /**
+   * Records new calendar material for the event's project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterCreate: ~ js-server
+}

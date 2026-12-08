@@ -1,0 +1,43 @@
+/**
+ * A meeting document for a {@link Project}, usually a Google Doc in the project's
+ * {@link Project#googleAccountEmail} account. The meeting title is stored in `name`.
+ */
+entity type Project.MeetingDoc {
+
+  /**
+   * The project this meeting belongs to.
+   */
+  project: !Project
+
+  /**
+   * When the meeting took place or is scheduled.
+   */
+  meetingDate: datetime
+
+  /**
+   * Link to the meeting document, for example `https://docs.google.com/document/d/<id>/edit`.
+   */
+  docUrl: string
+
+  /**
+   * Who attended, as free text (for example "Dana Wu, Priya Shah").
+   */
+  attendees: string
+
+  /**
+   * The meeting notes, decisions, and action items. The project's summary and agent read these.
+   */
+  notes: string
+
+  /**
+   * Records new material for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterCreate: ~ js-server
+
+  /**
+   * Records changed meeting notes for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterUpdate: ~ js-server
+}

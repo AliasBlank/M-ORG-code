@@ -1,0 +1,17 @@
+/**
+ * The Google Calendar connection used by {@link Project.Event#syncGoogleCalendar}.
+ */
+type Project.Event.GoogleCalendarConfig mixes Config, Singleton {
+
+  /**
+   * The calendar's "Secret address in iCal format" from Google Calendar settings. Anyone with it can read the
+   * calendar, so it is stored as a secret and never returned to the app.
+   */
+  @value(secret=true)
+  icalUrl: string
+
+  /**
+   * When the last sync finished.
+   */
+  lastSyncedAt: datetime
+}

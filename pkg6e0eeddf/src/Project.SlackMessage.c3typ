@@ -1,0 +1,44 @@
+/**
+ * A Slack message the user pasted into a {@link Project} (copied from Slack, then saved with
+ * {@link Project#importSlackMessages}). The id is derived from the project, author, time, and text, so pasting the
+ * same messages again does not create duplicates.
+ */
+@db(index=['postedAt'])
+entity type Project.SlackMessage {
+
+  /**
+   * The project the message belongs to.
+   */
+  project: !Project
+
+  /**
+   * The connected channel the message was copied from, when the user picked one.
+   */
+  channel: Project.SlackChannel
+
+  /**
+   * Display name of the person who wrote the message, as Slack showed it.
+   */
+  author: !string
+
+  /**
+   * When the message was posted, when the pasted text showed a time.
+   */
+  postedAt: datetime
+
+  /**
+   * The message text.
+   */
+  text: !string
+
+  /**
+   * Shared by every message saved in the same paste, so a pasted thread is shown together.
+   */
+  threadId: string
+
+  /**
+   * Records new material for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterCreate: ~ js-server
+}

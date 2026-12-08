@@ -1,0 +1,29 @@
+/**
+ * What a {@link Project.DriveLink} points to in Google Drive.
+ */
+enum type Project.DriveLink.Kind {
+  /**
+   * A Drive folder.
+   */
+  FOLDER = 'Folder'
+  /**
+   * A Google Doc.
+   */
+  DOCUMENT = 'Document'
+  /**
+   * A Google Sheet.
+   */
+  SPREADSHEET = 'Spreadsheet'
+  /**
+   * A Google Slides deck.
+   */
+  PRESENTATION = 'Presentation'
+  /**
+   * A Google Form.
+   */
+  FORM = 'Form'
+  /**
+   * Any other file stored in Drive, such as a PDF or an image.
+   */
+  FILE = 'File'
+}

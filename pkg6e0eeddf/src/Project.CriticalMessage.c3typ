@@ -1,0 +1,38 @@
+/**
+ * The user's decision about something in the critical feed: a message they marked critical (an email, meeting doc,
+ * note, agent answer, or text they typed), or a pin or dismissal of an upcoming deadline. The title is stored in
+ * `name`. A record about an existing item uses the id `<projectId>|<sourceKind>|<sourceId>`, so marking the same
+ * item twice updates one record.
+ */
+entity type Project.CriticalMessage {
+
+  /**
+   * The project the message is about.
+   */
+  project: !Project
+
+  /**
+   * What the message refers to.
+   */
+  sourceKind: !string enum Project.CriticalMessage.SourceKind
+
+  /**
+   * The id of the referenced record; not set for {@link Project.CriticalMessage.SourceKind#CUSTOM} messages.
+   */
+  sourceId: string
+
+  /**
+   * More context, such as an email's sender or the first lines of a note.
+   */
+  detail: string
+
+  /**
+   * When the referenced item happened or is due.
+   */
+  sourceDate: datetime
+
+  /**
+   * How the user has handled the message.
+   */
+  state: !string enum Project.CriticalMessage.State
+}

@@ -1,0 +1,17 @@
+/**
+ * Settings for the AI features of every {@link Project}: {@link Project#generateSummary} and
+ * {@link Project#askAgent}.
+ */
+type Project.AgentConfig mixes Config, Singleton {
+
+  /**
+   * Name of the {@link GenaiCore.Llm.Completion.Client} configuration that writes summaries and agent answers.
+   */
+  llmClientName: string = 'default-completions'
+
+  /**
+   * Maximum number of characters of project information sent to the LLM in one request. Longer information is
+   * truncated, keeping the project details and the newest material.
+   */
+  maxContextChars: int = 60000
+}

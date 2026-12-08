@@ -1,0 +1,20 @@
+/**
+ * What {@link Project#generateTodos} added.
+ */
+type Project.TodoGenerationResult {
+
+  /**
+   * New suggestions added to the project.
+   */
+  suggested: int
+
+  /**
+   * Proposals left out because the project already has the same task (including dismissed ones).
+   */
+  skipped: int
+
+  /**
+   * When the generation started.
+   */
+  generatedAt: datetime
+}

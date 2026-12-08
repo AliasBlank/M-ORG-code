@@ -1,0 +1,36 @@
+/**
+ * What a Google Calendar sync changed, returned by {@link Project.Event#connectGoogleCalendar} and
+ * {@link Project.Event#syncGoogleCalendar}.
+ */
+type Project.Event.SyncResult {
+
+  /**
+   * Events in the sync window that were added for the first time.
+   */
+  imported: int
+
+  /**
+   * Events that were already stored and were refreshed.
+   */
+  updated: int
+
+  /**
+   * Stored events that are no longer in the calendar and were removed.
+   */
+  removed: int
+
+  /**
+   * Synced events that match no project.
+   */
+  unassigned: int
+
+  /**
+   * Calendar entries that could not be read or were beyond {@link Project.Event#MAX_CALENDAR_ITEMS}.
+   */
+  skipped: int
+
+  /**
+   * When the sync finished.
+   */
+  syncedAt: datetime
+}

@@ -1,0 +1,15 @@
+/**
+ * What {@link Project#importSlackMessages} saved.
+ */
+type Project.SlackImportResult {
+
+  /**
+   * Messages saved for the first time.
+   */
+  added: int
+
+  /**
+   * Messages left out because the project already had them, or because they were empty.
+   */
+  skipped: int
+}

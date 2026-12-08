@@ -1,0 +1,37 @@
+/**
+ * Where a {@link Project.Task} is on the project's to-do board.
+ */
+enum type Project.Task.Status {
+  /**
+   * Proposed by the AI from the project's information; waiting for the user to accept or dismiss it.
+   */
+  SUGGESTED = 'Suggested'
+  /**
+   * The user's task, not started.
+   */
+  USER_TODO = 'To do (user)'
+  /**
+   * The user is working on it.
+   */
+  IN_PROGRESS = 'In progress (user)'
+  /**
+   * Assigned to the project's agent; {@link Project.Task#runWithAgent} does it.
+   */
+  AGENT_TODO = 'To do (agent)'
+  /**
+   * The agent finished it; the user reviews {@link Project.Task#agentOutput} before completing it.
+   */
+  READY_FOR_REVIEW = 'Ready for review'
+  /**
+   * Cannot move forward; see {@link Project.Task#blockedReason}.
+   */
+  BLOCKED = 'Blocked'
+  /**
+   * Done.
+   */
+  COMPLETED = 'Completed'
+  /**
+   * A suggestion the user rejected. Kept so the AI does not suggest it again.
+   */
+  DISMISSED = 'Dismissed'
+}

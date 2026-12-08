@@ -1,0 +1,84 @@
+/**
+ * A to-do on a {@link Project}'s board. The task title is stored in `name`. Tasks come from the AI
+ * ({@link Project#generateTodos}, first as suggestions) or from the user. Tasks in
+ * {@link Project.Task.Status#AGENT_TODO} can be handed to the project's agent with {@link #runWithAgent}.
+ */
+@db(index=['status'])
+entity type Project.Task {
+
+  /**
+   * The project the task belongs to.
+   */
+  project: !Project
+
+  /**
+   * Where the task is on the board.
+   */
+  status: !string enum Project.Task.Status
+
+  /**
+   * For a suggestion: the column it goes to when accepted, {@link Project.Task.Status#USER_TODO} or
+   * {@link Project.Task.Status#AGENT_TODO}.
+   */
+  suggestedStatus: string enum Project.Task.Status
+
+  /**
+   * How urgent the task is, from 1 (most urgent) to 5 (least). The AI sets it; the user can change it.
+   */
+  priority: !int
+
+  /**
+   * When the task is due.
+   */
+  dueDate: datetime
+
+  /**
+   * What needs to be done, with the specifics needed to do it.
+   */
+  details: string
+
+  /**
+   * Who created the task.
+   */
+  origin: !string enum Project.Task.Origin
+
+  /**
+   * For AI tasks: the project information it came from, such as "Meeting: Weekly sync (2026-12-02)".
+   */
+  sourceLabel: string
+
+  /**
+   * Why the task is blocked: written by the user, or by the agent when the project information was not enough.
+   */
+  blockedReason: string
+
+  /**
+   * The agent's deliverable (Markdown): a draft, summary, agenda, plan, or checklist.
+   */
+  agentOutput: string
+
+  /**
+   * When the agent last worked on the task.
+   */
+  agentRanAt: datetime
+
+  /**
+   * The user's notes on the agent's last attempt; the agent follows them on the next {@link #runWithAgent}.
+   */
+  reviewFeedback: string
+
+  /**
+   * When the task was completed.
+   */
+  completedAt: datetime
+
+  /**
+   * Has the project's agent do the task from the project's information only. On success the task moves to
+   * {@link Project.Task.Status#READY_FOR_REVIEW} with the result in {@link #agentOutput}; when the information is
+   * not enough it moves to {@link Project.Task.Status#BLOCKED} with {@link #blockedReason}. The agent only
+   * writes drafts, summaries, agendas, plans, and checklists; it does not send or change anything elsewhere.
+   *
+   * @return The updated task.
+   */
+  runWithAgent: member function(): Project.Task py
+}

@@ -1,0 +1,13 @@
+/**
+ * Who wrote a {@link Project.ChatMessage}.
+ */
+enum type Project.ChatMessage.Role {
+  /**
+   * The person using the app.
+   */
+  USER = 'User'
+  /**
+   * The project's AI agent.
+   */
+  ASSISTANT = 'Assistant'
+}

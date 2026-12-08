@@ -1,0 +1,21 @@
+/**
+ * An {@link InboxEmail} that matches a {@link Project}'s email rules, with the rules it matched so the UI can
+ * highlight them. Returned by {@link Project#matchingEmails}.
+ */
+type Project.EmailMatch {
+
+  /**
+   * The matching email.
+   */
+  email: InboxEmail
+
+  /**
+   * The entries of {@link Project#emailKeywords} found in the email's subject or body.
+   */
+  matchedKeywords: [string]
+
+  /**
+   * The entries of {@link Project#emailSenders} found in the email's sender address or name.
+   */
+  matchedSenders: [string]
+}

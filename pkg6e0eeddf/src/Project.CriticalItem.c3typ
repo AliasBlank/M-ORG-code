@@ -1,0 +1,51 @@
+/**
+ * One entry in the home page's critical feed, returned by {@link Project#criticalItems}: an upcoming or overdue
+ * deadline, or a message the user marked critical.
+ */
+type Project.CriticalItem {
+
+  /**
+   * Unique key of the entry; also the id of its {@link Project.CriticalMessage} when one exists or is created.
+   */
+  key: !string
+
+  /**
+   * The project with its `name` and {@link Project#color}.
+   */
+  project: Project
+
+  /**
+   * What the entry refers to.
+   */
+  sourceKind: !string enum Project.CriticalMessage.SourceKind
+
+  /**
+   * The id of the referenced record.
+   */
+  sourceId: string
+
+  /**
+   * The entry's title.
+   */
+  title: !string
+
+  /**
+   * More context about the entry.
+   */
+  detail: string
+
+  /**
+   * When the deadline is due, or when the message happened.
+   */
+  occursAt: datetime
+
+  /**
+   * Whether the entry is pinned.
+   */
+  state: !string enum Project.CriticalMessage.State
+
+  /**
+   * The id of the stored {@link Project.CriticalMessage}, when the user has marked, pinned, or dismissed the entry.
+   */
+  messageId: string
+}

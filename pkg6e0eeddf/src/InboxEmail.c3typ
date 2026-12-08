@@ -1,0 +1,44 @@
+/**
+ * An email in the user's inbox. Projects highlight the emails that match their {@link Project#emailKeywords} and
+ * {@link Project#emailSenders}; see {@link Project#matchingEmails}.
+ */
+@db(index=['receivedAt'])
+entity type InboxEmail {
+
+  /**
+   * The sender's email address.
+   */
+  fromAddress: !string
+
+  /**
+   * The sender's display name.
+   */
+  fromName: string
+
+  /**
+   * The recipients' email addresses.
+   */
+  toAddresses: [string]
+
+  /**
+   * The subject line.
+   */
+  subject: !string
+
+  /**
+   * The plain-text body.
+   */
+  body: string
+
+  /**
+   * When the email arrived.
+   */
+  receivedAt: !datetime
+
+  /**
+   * Records new material for every project whose email rules match the email, so their AI to-do suggestions
+   * are refreshed.
+   */
+  @dependency(include='subject, body, fromAddress, fromName')
+  afterCreate: ~ js-server
+}

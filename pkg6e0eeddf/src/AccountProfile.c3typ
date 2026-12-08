@@ -1,0 +1,17 @@
+/**
+ * A user's own M-ORG profile settings. The id is the user's C3 id, so each user has at most one profile, and
+ * {@link AccountSummary#updateName} only ever writes the caller's. The name here replaces the name from the sign-in
+ * provider everywhere in M-ORG; the platform {@link User} record is not changed.
+ */
+entity type AccountProfile {
+
+  /**
+   * The first name the user chose to be shown in M-ORG.
+   */
+  firstName: string
+
+  /**
+   * The last name the user chose to be shown in M-ORG.
+   */
+  lastName: string
+}

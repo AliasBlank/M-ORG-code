@@ -1,0 +1,17 @@
+/**
+ * How the user has handled a {@link Project.CriticalMessage}.
+ */
+enum type Project.CriticalMessage.State {
+  /**
+   * Shown in the critical feed.
+   */
+  OPEN = 'Open'
+  /**
+   * Shown at the top of the critical feed.
+   */
+  PINNED = 'Pinned'
+  /**
+   * Hidden from the critical feed. Used to hide an upcoming deadline the user has dealt with.
+   */
+  DISMISSED = 'Dismissed'
+}

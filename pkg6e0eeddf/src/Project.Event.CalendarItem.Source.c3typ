@@ -1,0 +1,21 @@
+/**
+ * What produced a {@link Project.Event.CalendarItem}.
+ */
+enum type Project.Event.CalendarItem.Source {
+  /**
+   * A {@link Project.Event} record (added in the app or imported from Google Calendar).
+   */
+  EVENT = 'Event'
+  /**
+   * A {@link Project.MeetingDoc}, shown on its meeting date.
+   */
+  MEETING_DOC = 'Meeting doc'
+  /**
+   * A project's {@link Project#startDate}.
+   */
+  PROJECT_START = 'Project start'
+  /**
+   * A project's {@link Project#targetDate}.
+   */
+  PROJECT_TARGET = 'Project target'
+}

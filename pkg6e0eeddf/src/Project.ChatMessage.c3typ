@@ -1,0 +1,21 @@
+/**
+ * One message in the conversation between the user and a {@link Project}'s agent. Messages are ordered by
+ * `meta.created`; {@link Project#askAgent} writes them.
+ */
+entity type Project.ChatMessage {
+
+  /**
+   * The project whose agent this conversation is with.
+   */
+  project: !Project
+
+  /**
+   * Who wrote the message.
+   */
+  role: !string enum Project.ChatMessage.Role
+
+  /**
+   * The message text. Assistant messages are Markdown.
+   */
+  content: !string
+}

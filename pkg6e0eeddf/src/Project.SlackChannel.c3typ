@@ -1,0 +1,26 @@
+/**
+ * A Slack channel connected to a {@link Project}. The channel name (without `#`) is stored in `name`.
+ */
+entity type Project.SlackChannel {
+
+  /**
+   * The project this channel belongs to.
+   */
+  project: !Project
+
+  /**
+   * Link to the channel as copied from Slack, for example `https://acme.slack.com/archives/C0123ABCD`.
+   */
+  channelUrl: string
+
+  /**
+   * What the channel is used for on this project, for example "Daily standups and blockers".
+   */
+  purpose: string
+
+  /**
+   * Records new material for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterCreate: ~ js-server
+}

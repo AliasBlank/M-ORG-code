@@ -1,0 +1,31 @@
+/**
+ * A Google Drive folder or file linked to a {@link Project}. The link title is stored in `name`.
+ */
+entity type Project.DriveLink {
+
+  /**
+   * The project this link belongs to.
+   */
+  project: !Project
+
+  /**
+   * The Google Drive or Google Docs URL.
+   */
+  url: !string
+
+  /**
+   * What the link points to. The app detects it from {@link #url} when the link is added.
+   */
+  linkKind: string enum Project.DriveLink.Kind
+
+  /**
+   * What the folder or file holds and why it matters to the project.
+   */
+  description: string
+
+  /**
+   * Records new material for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterCreate: ~ js-server
+}

@@ -1,0 +1,71 @@
+/**
+ * One entry on the home calendar, returned by {@link Project.Event#calendar}.
+ */
+type Project.Event.CalendarItem {
+
+  /**
+   * Unique key of the item, such as `event:<id>` or `meeting:<id>`.
+   */
+  key: !string
+
+  /**
+   * What produced the item.
+   */
+  source: !string enum Project.Event.CalendarItem.Source
+
+  /**
+   * The item's title.
+   */
+  title: !string
+
+  /**
+   * The item's label: the event kind, Meeting for meeting docs, Milestone for a project start, and Deadline for a
+   * project target date.
+   */
+  eventKind: !string enum Project.Event.Kind
+
+  /**
+   * When the item starts.
+   */
+  startsAt: !datetime
+
+  /**
+   * When the item ends; see {@link Project.Event#endsAt}.
+   */
+  endsAt: datetime
+
+  /**
+   * The item lasts whole days.
+   */
+  allDay: boolean
+
+  /**
+   * The item's project with its `name` and {@link Project#color}; not set for unassigned imported events.
+   */
+  project: Project
+
+  /**
+   * The {@link Project.Event} id when {@link #source} is an event.
+   */
+  eventId: string
+
+  /**
+   * Where an event record came from.
+   */
+  origin: string enum Project.Event.Origin
+
+  /**
+   * The {@link Project.MeetingDoc} id when {@link #source} is a meeting doc.
+   */
+  meetingDocId: string
+
+  /**
+   * Where the item takes place.
+   */
+  location: string
+
+  /**
+   * Details: the event description, or the meeting's attendees.
+   */
+  description: string
+}

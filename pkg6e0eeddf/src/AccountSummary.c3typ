@@ -1,0 +1,125 @@
+/**
+ * The signed-in user's account details and M-ORG activity, shown in the account menu at the top right of the app.
+ * It carries only display-safe fields of the platform {@link User} (no session or identity-provider tokens).
+ */
+type AccountSummary {
+
+  /**
+   * The user's C3 id (their username on this cluster).
+   */
+  userId: string
+
+  /**
+   * The name to show: the user's chosen first and last name ({@link AccountProfile}) when set, otherwise the name
+   * from the sign-in provider, the C3 user name, email, or id.
+   */
+  displayName: string
+
+  /**
+   * The first name shown in M-ORG: the user's chosen one, or the sign-in provider's.
+   */
+  firstName: string
+
+  /**
+   * The last name shown in M-ORG: the user's chosen one, or the sign-in provider's.
+   */
+  lastName: string
+
+  /**
+   * The name the sign-in provider supplies, shown so the user can go back to it.
+   */
+  signInName: string
+
+  /**
+   * Whether the user chose their own name in M-ORG (an {@link AccountProfile} exists).
+   */
+  hasCustomName: boolean
+
+  /**
+   * The user's email address.
+   */
+  email: string
+
+  /**
+   * Ids of the C3 groups (roles) the user belongs to, for example `C3.EnvAdmin`.
+   */
+  roles: [string]
+
+  /**
+   * Whether one of {@link #roles} is an administrator group.
+   */
+  isAdmin: boolean
+
+  /**
+   * The C3 environment the app runs in.
+   */
+  environment: string
+
+  /**
+   * The C3 application the user is signed in to.
+   */
+  application: string
+
+  /**
+   * Number of {@link Project}s in the app.
+   */
+  projectCount: int
+
+  /**
+   * Number of projects that are not completed.
+   */
+  activeProjectCount: int
+
+  /**
+   * Number of projects this user created.
+   */
+  projectsCreated: int
+
+  /**
+   * Number of open to-dos on the user's boards (My to-dos, In progress, Ready for review, Blocked).
+   */
+  openTodoCount: int
+
+  /**
+   * Number of to-dos the agent finished that are waiting for the user's review.
+   */
+  reviewTodoCount: int
+
+  /**
+   * Number of completed to-dos.
+   */
+  completedTodoCount: int
+
+  /**
+   * When the user created their first project, i.e. since when they use M-ORG.
+   */
+  memberSince: datetime
+
+  /**
+   * When any project was last changed.
+   */
+  lastActivityAt: datetime
+
+  /**
+   * Longest first or last name {@link #updateName} accepts.
+   */
+  MAX_NAME_LENGTH: const int = 60
+
+  /**
+   * Returns the account details and activity of the user calling it.
+   */
+  forCurrentUser: function(): AccountSummary js-server
+
+  /**
+   * Sets the name the calling user is shown by in M-ORG (their own {@link AccountProfile}; other users' profiles
+   * cannot be changed). Names are trimmed. Passing no first and no last name goes back to the sign-in name.
+   *
+   * @param firstName
+   *          The first name to show; required unless both names are empty. At most {@link #MAX_NAME_LENGTH}
+   *          characters.
+   * @param lastName
+   *          The last name to show, or empty for none. At most {@link #MAX_NAME_LENGTH} characters.
+   * @return The updated account summary.
+   */
+  updateName: function(firstName: string, lastName: string): AccountSummary js-server
+}

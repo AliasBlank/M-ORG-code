@@ -1,0 +1,37 @@
+/**
+ * What a {@link Project.CriticalMessage} or {@link Project.CriticalItem} refers to.
+ */
+enum type Project.CriticalMessage.SourceKind {
+  /**
+   * A {@link Project.Event} labeled Deadline.
+   */
+  DEADLINE = 'Deadline'
+  /**
+   * A project's {@link Project#targetDate}.
+   */
+  PROJECT_TARGET = 'Project target'
+  /**
+   * An {@link InboxEmail}.
+   */
+  EMAIL = 'Email'
+  /**
+   * A {@link Project.MeetingDoc}.
+   */
+  MEETING_DOC = 'Meeting doc'
+  /**
+   * A {@link Project.Note}.
+   */
+  NOTE = 'Note'
+  /**
+   * A {@link Project.ChatMessage} from the project's agent.
+   */
+  CHAT_MESSAGE = 'Agent answer'
+  /**
+   * A message the user wrote directly in the critical feed.
+   */
+  CUSTOM = 'Custom'
+  /**
+   * A Slack message pasted into the project ({@link Project.SlackMessage}).
+   */
+  SLACK_MESSAGE = 'Slack message'
+}

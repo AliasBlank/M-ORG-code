@@ -1,0 +1,26 @@
+/**
+ * What a {@link Project.Event} is. Shown as the event's label on the calendar.
+ */
+enum type Project.Event.Kind {
+  /**
+   * A meeting or call.
+   */
+  MEETING = 'Meeting'
+  /**
+   * Something that must be done by this date. Upcoming deadlines appear in the critical feed
+   * ({@link Project#criticalItems}).
+   */
+  DEADLINE = 'Deadline'
+  /**
+   * A point the project reaches, such as a launch or a phase starting.
+   */
+  MILESTONE = 'Milestone'
+  /**
+   * A piece of work scheduled for a day or time slot.
+   */
+  TASK = 'Task'
+  /**
+   * A note to self tied to a date.
+   */
+  REMINDER = 'Reminder'
+}

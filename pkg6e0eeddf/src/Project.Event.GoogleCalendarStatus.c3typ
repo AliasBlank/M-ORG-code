@@ -1,0 +1,20 @@
+/**
+ * Whether Google Calendar is connected, returned by {@link Project.Event#googleCalendarStatus}.
+ */
+type Project.Event.GoogleCalendarStatus {
+
+  /**
+   * A calendar address is stored.
+   */
+  connected: boolean
+
+  /**
+   * When the last sync finished.
+   */
+  lastSyncedAt: datetime
+
+  /**
+   * How many imported Google Calendar events are stored.
+   */
+  eventCount: int
+}

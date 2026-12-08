@@ -1,0 +1,33 @@
+/**
+ * A piece of project information: a note the user wrote or pasted, or the text of a file they uploaded. The note
+ * title is stored in `name`. The project's summary and agent read {@link #content}.
+ */
+entity type Project.Note {
+
+  /**
+   * The project this note belongs to.
+   */
+  project: !Project
+
+  /**
+   * The note text, or the text extracted from the uploaded file.
+   */
+  content: !string
+
+  /**
+   * The name of the uploaded file this note came from. Not set for notes typed or pasted in the app.
+   */
+  fileName: string
+
+  /**
+   * Records new material for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterCreate: ~ js-server
+
+  /**
+   * Records changed notes for the project so its AI to-do suggestions are refreshed.
+   */
+  @dependency(include='project')
+  afterUpdate: ~ js-server
+}

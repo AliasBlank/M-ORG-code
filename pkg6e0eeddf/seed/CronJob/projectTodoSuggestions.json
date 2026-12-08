@@ -1,0 +1,11 @@
+{
+  "id": "projectTodoSuggestions",
+  "description": "Generates AI to-do suggestions for projects that received new material (Project.generatePendingTodos).",
+  "action": {
+    "typeName": "Project",
+    "actionName": "generatePendingTodos"
+  },
+  "scheduleDef": {
+    "cronExpression": "0 0/3 * * * ?"
+  }
+}

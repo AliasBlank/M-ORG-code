@@ -1,0 +1,14 @@
+/**
+ * Where a {@link Project.Event} record came from.
+ */
+enum type Project.Event.Origin {
+  /**
+   * Added by the user in the app.
+   */
+  MANUAL = 'Manual'
+  /**
+   * Imported from the connected Google Calendar by {@link Project.Event#syncGoogleCalendar}. Its title, time,
+   * location, and description are replaced on every sync; its project and kind are kept.
+   */
+  GOOGLE_CALENDAR = 'Google Calendar'
+}

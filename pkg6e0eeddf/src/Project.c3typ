@@ -1,0 +1,327 @@
+/**
+ * A project the user is organizing. The project name is stored in `name`. A project gathers the Slack channels,
+ * meeting docs, Google Drive links, and notes connected to it, the rules that pick out its emails from the
+ * {@link InboxEmail} inbox, an AI-generated summary, and a project-scoped AI agent that only uses this information.
+ */
+entity type Project {
+
+  /**
+   * What the project is and what it is trying to achieve, in the user's words.
+   */
+  description: string
+
+  /**
+   * Where the project is in its lifecycle.
+   */
+  status: string enum Project.Status
+
+  /**
+   * When work on the project started or is planned to start.
+   */
+  startDate: datetime
+
+  /**
+   * When the project is due to finish.
+   */
+  targetDate: datetime
+
+  /**
+   * The Google account that owns this project's meeting docs and Drive files. Links open in this account.
+   */
+  googleAccountEmail: string
+
+  /**
+   * Words or phrases that mark an {@link InboxEmail} as related to this project when they appear in its subject or
+   * body (case-insensitive).
+   */
+  emailKeywords: [string]
+
+  /**
+   * Email addresses, domains (for example `acme.com`), or sender names whose emails are related to this project
+   * (case-insensitive).
+   */
+  emailSenders: [string]
+
+  /**
+   * The project's color on the calendar, the critical feed, and project cards, as a `#rrggbb` hex value chosen by
+   * the user.
+   */
+  color: string
+
+  /**
+   * Words or phrases that assign an imported Google Calendar event to this project when they appear in its title
+   * or description (case-insensitive). The project name always counts as one.
+   */
+  calendarKeywords: [string]
+
+  /**
+   * The project's place in the side navigation, set when the user drags projects into their own order (see
+   * {@link #reorderProjects}). Lower values come first; projects without a value (new ones) come last, oldest
+   * first.
+   */
+  sidebarOrder: int
+
+  /**
+   * The order of the cards on the project's Overview tab, as card keys chosen by the UI (for example `summary`,
+   * `todos`, `emails`). Empty means the default order. Cards missing from the list are shown after the listed ones
+   * in their default order.
+   */
+  overviewCardOrder: [string]
+
+  /**
+   * Keys of the Overview cards the user hid in the project's settings.
+   */
+  hiddenOverviewCards: [string]
+
+  /**
+   * Extra instructions for this project's agent, such as its tone, its role, or what to focus on. They are added
+   * to the agent's system prompt in {@link #askAgent}.
+   */
+  agentInstructions: string
+
+  /**
+   * The latest AI-generated summary of the project, in Markdown, written by {@link #generateSummary}.
+   */
+  aiSummary: string
+
+  /**
+   * When {@link #aiSummary} was last generated.
+   */
+  aiSummaryGeneratedAt: datetime
+
+  /**
+   * When {@link #generateTodos} last started for this project.
+   */
+  todosGeneratedAt: datetime
+
+  /**
+   * When new project material last arrived (a meeting doc, note, link, channel, calendar event, or matching
+   * email). {@link #generatePendingTodos} generates to-dos for projects whose material is newer than
+   * {@link #todosGeneratedAt}.
+   */
+  materialUpdatedAt: datetime
+
+  /**
+   * Slack channels connected to this project.
+   */
+  slackChannels: [Project.SlackChannel](project)
+
+  /**
+   * Slack messages the user pasted into the project.
+   */
+  slackMessages: [Project.SlackMessage](project)
+
+  /**
+   * Meeting documents for this project.
+   */
+  meetingDocs: [Project.MeetingDoc](project)
+
+  /**
+   * Google Drive folders and files linked to this project.
+   */
+  driveLinks: [Project.DriveLink](project)
+
+  /**
+   * Notes and uploaded text files that hold this project's information.
+   */
+  notes: [Project.Note](project)
+
+  /**
+   * The conversation between the user and this project's agent.
+   */
+  chatMessages: [Project.ChatMessage](project)
+
+  /**
+   * Calendar events for this project.
+   */
+  events: [Project.Event](project)
+
+  /**
+   * Messages the user marked critical, and pins or dismissals of this project's deadlines.
+   */
+  criticalMessages: [Project.CriticalMessage](project)
+
+  /**
+   * The project's to-dos, including AI suggestions.
+   */
+  tasks: [Project.Task](project)
+
+  /**
+   * Number of {@link #slackChannels}.
+   */
+  slackChannelCount: int calc count(slackChannels)
+
+  /**
+   * Number of {@link #slackMessages}.
+   */
+  slackMessageCount: int calc count(slackMessages)
+
+  /**
+   * Number of {@link #meetingDocs}.
+   */
+  meetingDocCount: int calc count(meetingDocs)
+
+  /**
+   * Number of {@link #driveLinks}.
+   */
+  driveLinkCount: int calc count(driveLinks)
+
+  /**
+   * Number of {@link #notes}.
+   */
+  noteCount: int calc count(notes)
+
+  /**
+   * Inbox emails read per page while {@link #matchingEmails} looks for matches.
+   */
+  EMAIL_SCAN_PAGE_SIZE: const int = 100
+
+  /**
+   * Maximum number of pages of inbox emails {@link #matchingEmails} reads in one call.
+   */
+  EMAIL_SCAN_MAX_PAGES: const int = 10
+
+  /**
+   * Returns the newest {@link InboxEmail}s that match {@link #emailKeywords} or {@link #emailSenders}, each with the
+   * keywords and senders it matched so they can be highlighted. A keyword matches at the start of a word in the
+   * subject or body; a sender matches anywhere in the sender's address or name. Both are case-insensitive. Returns an
+   * empty list when the project has no rules.
+   *
+   * @param limit
+   *          Maximum number of emails to return, newest first. Defaults to 50.
+   * @return The matching emails with the rules each one matched.
+   */
+  matchingEmails: member function(limit: int): [Project.EmailMatch] js-server
+
+  /**
+   * Writes a new {@link #aiSummary} from this project's details, notes, meeting docs, Slack channels, Drive links,
+   * and matching emails, using the LLM client named in {@link Project.AgentConfig#llmClientName}.
+   *
+   * @return The project with the updated {@link #aiSummary} and {@link #aiSummaryGeneratedAt}.
+   */
+  generateSummary: member function(): Project py
+
+  /**
+   * Answers a question with this project's agent. The agent only uses this project's information and the earlier
+   * messages in {@link #chatMessages}. Saves the question and the answer to {@link #chatMessages}.
+   *
+   * @param question
+   *          The user's question or request.
+   * @return The agent's answer.
+   */
+  askAgent: member function(question: !string): Project.ChatMessage py
+
+  /**
+   * Deletes this project's agent conversation so the next {@link #askAgent} call starts fresh.
+   *
+   * @return The number of messages removed.
+   */
+  clearChat: member function(): int js-server
+
+  /**
+   * Days before today that an overdue deadline stays in {@link #criticalItems}.
+   */
+  OVERDUE_DAYS: const int = 14
+
+  /**
+   * Returns the critical feed across all projects: deadlines due within `withinDays` days (or overdue by up to
+   * {@link #OVERDUE_DAYS} days) from {@link Project.Event}s labeled Deadline and from {@link #targetDate}s of
+   * projects that are not completed, plus every message the user marked critical. Pinned entries come first;
+   * dismissed deadlines are left out.
+   *
+   * @param withinDays
+   *          How many days ahead to look for deadlines. Defaults to 14.
+   * @return The feed, pinned entries first, then deadlines by due date, then marked messages newest first.
+   */
+  criticalItems: function(withinDays: int): [Project.CriticalItem] js-server
+
+  /**
+   * Most to-dos {@link #generateTodos} suggests in one run.
+   */
+  MAX_SUGGESTIONS_PER_RUN: const int = 8
+
+  /**
+   * Minutes new material must sit before {@link #generatePendingTodos} reacts, so a burst of additions (such as
+   * a new project with many links) produces one generation.
+   */
+  MATERIAL_SETTLE_MINUTES: const int = 1
+
+  /**
+   * Reads this project's information and adds AI to-do suggestions ({@link Project.Task.Status#SUGGESTED}),
+   * each with a priority from 1 (most urgent) to 5, a due date when the material gives one, the column it belongs
+   * in (the user's or the agent's), and its source. Tasks the project already has, including dismissed
+   * suggestions, are not suggested again.
+   *
+   * @return How many suggestions were added.
+   */
+  generateTodos: member function(): Project.TodoGenerationResult py
+
+  /**
+   * Saves Slack messages the user copied from Slack and pasted into the app. Messages the project already has (same
+   * author, time, and text) are skipped, so pasting a thread again is harmless.
+   *
+   * @param messages
+   *          The parsed messages: `author`, `text`, and `postedAt` when the paste showed a time.
+   * @param channelId
+   *          The connected {@link Project.SlackChannel} the messages came from, if the user picked one.
+   * @return How many messages were added and skipped.
+   */
+  importSlackMessages: member function(messages: ![Project.SlackMessage], channelId: string): Project.SlackImportResult js-server
+
+  /**
+   * Saves the user's own project order for the side navigation: each project's {@link #sidebarOrder} becomes its
+   * position in `projectIds`. Ids of projects that no longer exist are ignored.
+   *
+   * @param projectIds
+   *          Every project id in the new order, first to last.
+   * @return The number of distinct ids in the new order.
+   */
+  reorderProjects: function(projectIds: ![string]): int js-server
+
+  /**
+   * Runs {@link #generateTodos} for every active project that has new material since its last generation, or
+   * that never had to-dos generated. Called every few minutes by the `projectTodoSuggestions` cron job.
+   *
+   * @return The number of projects processed.
+   */
+  generatePendingTodos: function(): int py
+
+  /**
+   * Records that new material arrived for the given projects, so {@link #generatePendingTodos} picks them up.
+   *
+   * @param projectIds
+   *          Ids of the projects that received material.
+   */
+  markMaterialChanged: function(projectIds: [string]) js-server
+
+  /**
+   * Returns the ids of the projects whose email rules match the email.
+   *
+   * @param email
+   *          The email with its subject, body, and sender.
+   */
+  projectsForEmail: private function(email: !InboxEmail): [string] js-server
+
+  /**
+   * The system prompt for this project's agent: its ground rules, the user's {@link #agentInstructions}, and the
+   * project's information. Used by {@link #askAgent} and {@link Project.Task#runWithAgent}.
+   */
+  agentContext: private member function(): string py
+
+  /**
+   * Sends chat messages to the LLM client named in {@link Project.AgentConfig#llmClientName} and returns the
+   * answer text.
+   *
+   * @param messages
+   *          OpenAI-style messages: a list of `{role, content}` objects.
+   * @param maxTokens
+   *          Longest answer allowed, in tokens.
+   */
+  completeChat: private function(messages: !json, maxTokens: int): string py
+
+  /**
+   * Removes the Slack channels, meeting docs, Drive links, notes, chat messages, events, and critical messages
+   * owned by the projects being removed.
+   */
+  beforeRemove: ~ js-server
+}

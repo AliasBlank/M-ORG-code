@@ -1,0 +1,21 @@
+/**
+ * Where a {@link Project} is in its lifecycle.
+ */
+enum type Project.Status {
+  /**
+   * Scoped and being planned; work has not started yet.
+   */
+  PLANNING = 'Planning'
+  /**
+   * Work is underway.
+   */
+  ACTIVE = 'Active'
+  /**
+   * Paused while waiting on a decision, a dependency, or capacity.
+   */
+  ON_HOLD = 'On Hold'
+  /**
+   * Delivered or closed out.
+   */
+  COMPLETED = 'Completed'
+}
