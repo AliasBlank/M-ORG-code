@@ -63,7 +63,15 @@ function itemColor(item: CalendarItem): string {
 }
 
 /** A compact, colored entry used in the month and week views. */
-function ItemChip({ item, onOpen, showTime }: { item: CalendarItem; onOpen: (item: CalendarItem) => void; showTime: boolean }) {
+function ItemChip({
+  item,
+  onOpen,
+  showTime,
+}: {
+  item: CalendarItem;
+  onOpen: (item: CalendarItem) => void;
+  showTime: boolean;
+}) {
   return (
     <button
       type="button"
@@ -76,7 +84,7 @@ function ItemChip({ item, onOpen, showTime }: { item: CalendarItem; onOpen: (ite
       className={cn(
         'flex w-full min-w-0 items-center gap-1 rounded-xs border-l-[3px] border-[var(--project-color)] px-1.5 py-0.5 text-left outline-none',
         'bg-[color-mix(in_srgb,var(--project-color)_14%,transparent)] hover:bg-[color-mix(in_srgb,var(--project-color)_24%,transparent)]',
-        'text-c3-regular-label-l3 text-[var(--c3-style-basic-fg-primary)] focus-visible:shadow-[0_0_0_2px_var(--c3-style-shadow-ring-accent)]'
+        'text-c3-regular-label-l3 text-[var(--c3-style-basic-fg-primary)] focus-visible:shadow-[0_0_0_2px_var(--c3-style-shadow-ring-accent)]',
       )}
     >
       <EventKindIcon kind={item.eventKind} className="size-3 shrink-0 text-[var(--project-color)]" />
@@ -97,7 +105,9 @@ function ItemRow({ item, onOpen }: { item: CalendarItem; onOpen: (item: Calendar
       onClick={() => onOpen(item)}
       className="flex w-full min-w-0 items-start gap-3 rounded-sm border border-[var(--c3-style-basic-border-border)] border-l-4 border-l-[var(--project-color)] px-3 py-2 text-left outline-none hover:bg-[var(--c3-style-basic-bg-hover)] focus-visible:shadow-[0_0_0_2px_var(--c3-style-shadow-ring-accent)]"
     >
-      <span className="w-28 shrink-0 text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-secondary)]">{timeLabel(item)}</span>
+      <span className="w-28 shrink-0 text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-secondary)]">
+        {timeLabel(item)}
+      </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-c3-bold-label-l2 text-[var(--c3-style-basic-fg-primary)]">{item.title}</span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-secondary)]">
@@ -138,7 +148,7 @@ function FilterChip({
         'focus-visible:shadow-[0_0_0_2px_var(--c3-style-shadow-ring-accent)]',
         active
           ? 'border-[var(--c3-style-basic-border-border)] bg-[var(--c3-style-basic-bg-primary)] text-[var(--c3-style-basic-fg-primary)]'
-          : 'border-dashed border-[var(--c3-style-basic-border-border)] bg-transparent text-[var(--c3-style-basic-fg-secondary)] line-through opacity-70'
+          : 'border-dashed border-[var(--c3-style-basic-border-border)] bg-transparent text-[var(--c3-style-basic-fg-secondary)] line-through opacity-70',
       )}
     >
       {children}
@@ -184,10 +194,9 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
   const visible = useMemo(
     () =>
       items.filter(
-        (item) =>
-          !hiddenProjects.includes(item.project?.id ?? UNASSIGNED) && !hiddenKinds.includes(item.eventKind)
+        (item) => !hiddenProjects.includes(item.project?.id ?? UNASSIGNED) && !hiddenKinds.includes(item.eventKind),
       ),
-    [items, hiddenProjects, hiddenKinds]
+    [items, hiddenProjects, hiddenKinds],
   );
   const byDay = useMemo(() => groupByDay(visible), [visible]);
 
@@ -237,7 +246,7 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
                   'group relative flex min-h-16 min-w-0 flex-col gap-1 border-[var(--c3-style-basic-border-border)] p-1 sm:min-h-28 sm:p-1.5',
                   index % 7 !== 6 && 'border-r',
                   index < 35 && 'border-b',
-                  outside && 'bg-[var(--c3-style-basic-bg-secondary)]'
+                  outside && 'bg-[var(--c3-style-basic-bg-secondary)]',
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -251,7 +260,7 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
                         ? 'bg-[var(--c3-style-basic-bg-accent-inverse)] text-[var(--c3-style-basic-fg-inverse)] hover:bg-[var(--c3-style-basic-bg-accent-inverse)]'
                         : outside
                           ? 'text-[var(--c3-style-basic-fg-secondary)]'
-                          : 'text-[var(--c3-style-basic-fg-primary)]'
+                          : 'text-[var(--c3-style-basic-fg-primary)]',
                     )}
                   >
                     {day.getDate()}
@@ -309,24 +318,37 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
             const key = dayKey(day);
             const dayItems = byDay.get(key) ?? [];
             return (
-              <div key={key} className="flex min-w-0 flex-col gap-1.5 rounded-sm border border-[var(--c3-style-basic-border-border)] p-2 md:min-h-72">
+              <div
+                key={key}
+                className="flex min-w-0 flex-col gap-1.5 rounded-sm border border-[var(--c3-style-basic-border-border)] p-2 md:min-h-72"
+              >
                 <div className="flex items-center justify-between gap-1">
                   <button
                     type="button"
                     onClick={() => openDay(day)}
                     className="flex flex-col items-start rounded-xs text-left outline-none focus-visible:shadow-[0_0_0_2px_var(--c3-style-shadow-ring-accent)]"
                   >
-                    <span className="text-c3-regular-label-l3 text-[var(--c3-style-basic-fg-secondary)]">{WEEKDAY.format(day)}</span>
+                    <span className="text-c3-regular-label-l3 text-[var(--c3-style-basic-fg-secondary)]">
+                      {WEEKDAY.format(day)}
+                    </span>
                     <span
                       className={cn(
                         'text-c3-bold-heading-h5',
-                        key === todayKey ? 'text-[var(--c3-style-basic-fg-accent)]' : 'text-[var(--c3-style-basic-fg-primary)]'
+                        key === todayKey
+                          ? 'text-[var(--c3-style-basic-fg-accent)]'
+                          : 'text-[var(--c3-style-basic-fg-primary)]',
                       )}
                     >
                       {day.getDate()}
                     </span>
                   </button>
-                  <Button variant="ghost" appearance="secondary" size="icon-sm" aria-label={`Add an event on ${formatLongDay(day)}`} onClick={() => addOn(day)}>
+                  <Button
+                    variant="ghost"
+                    appearance="secondary"
+                    size="icon-sm"
+                    aria-label={`Add an event on ${formatLongDay(day)}`}
+                    onClick={() => addOn(day)}
+                  >
                     <Plus />
                   </Button>
                 </div>
@@ -354,16 +376,31 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
             return (
               <section key={key} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className={cn('text-c3-bold-heading-h6', key === todayKey ? 'text-[var(--c3-style-basic-fg-accent)]' : 'text-[var(--c3-style-basic-fg-primary)]')}>
+                  <h3
+                    className={cn(
+                      'text-c3-bold-heading-h6',
+                      key === todayKey
+                        ? 'text-[var(--c3-style-basic-fg-accent)]'
+                        : 'text-[var(--c3-style-basic-fg-primary)]',
+                    )}
+                  >
                     {formatLongDay(day)}
                     {key === todayKey ? ' · Today' : ''}
                   </h3>
-                  <Button variant="ghost" appearance="secondary" size="sm" leadingIcon={<Plus />} onClick={() => addOn(day)}>
+                  <Button
+                    variant="ghost"
+                    appearance="secondary"
+                    size="sm"
+                    leadingIcon={<Plus />}
+                    onClick={() => addOn(day)}
+                  >
                     Add
                   </Button>
                 </div>
                 {dayItems.length === 0 ? (
-                  <p className="text-c3-regular-body-p2 text-[var(--c3-style-basic-fg-secondary)]">Nothing scheduled.</p>
+                  <p className="text-c3-regular-body-p2 text-[var(--c3-style-basic-fg-secondary)]">
+                    Nothing scheduled.
+                  </p>
                 ) : (
                   dayItems.map((item) => <ItemRow key={`${key}-${item.key}`} item={item} onOpen={setSelected} />)
                 )}
@@ -409,13 +446,27 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
           <Button variant="outline" appearance="secondary" size="sm" onClick={() => setFocus(startOfDay(new Date()))}>
             Today
           </Button>
-          <Button variant="ghost" appearance="secondary" size="icon-sm" aria-label="Previous" onClick={() => setFocus(shiftFocus(view, focus, -1))}>
+          <Button
+            variant="ghost"
+            appearance="secondary"
+            size="icon-sm"
+            aria-label="Previous"
+            onClick={() => setFocus(shiftFocus(view, focus, -1))}
+          >
             <ChevronLeft />
           </Button>
-          <Button variant="ghost" appearance="secondary" size="icon-sm" aria-label="Next" onClick={() => setFocus(shiftFocus(view, focus, 1))}>
+          <Button
+            variant="ghost"
+            appearance="secondary"
+            size="icon-sm"
+            aria-label="Next"
+            onClick={() => setFocus(shiftFocus(view, focus, 1))}
+          >
             <ChevronRight />
           </Button>
-          <h3 className="ml-1 text-c3-bold-heading-h4 text-[var(--c3-style-basic-fg-primary)]">{viewTitle(view, focus)}</h3>
+          <h3 className="ml-1 text-c3-bold-heading-h4 text-[var(--c3-style-basic-fg-primary)]">
+            {viewTitle(view, focus)}
+          </h3>
         </div>
         <Tabs value={view} onValueChange={(value) => setView(value as CalendarView)} size="sm">
           <TabsList aria-label="Calendar view">
@@ -443,7 +494,10 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
             </FilterChip>
           ))}
           {hasUnassigned ? (
-            <FilterChip active={!hiddenProjects.includes(UNASSIGNED)} onClick={() => toggle(hiddenProjects, UNASSIGNED, setHiddenProjects)}>
+            <FilterChip
+              active={!hiddenProjects.includes(UNASSIGNED)}
+              onClick={() => toggle(hiddenProjects, UNASSIGNED, setHiddenProjects)}
+            >
               <ProjectColorDot color="#94a3b8" />
               No project
             </FilterChip>
@@ -453,7 +507,11 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-c3-bold-label-l3 text-[var(--c3-style-basic-fg-secondary)]">Labels</span>
           {EVENT_KIND_LIST.map((kind) => (
-            <FilterChip key={kind} active={!hiddenKinds.includes(kind)} onClick={() => toggle(hiddenKinds, kind, setHiddenKinds)}>
+            <FilterChip
+              key={kind}
+              active={!hiddenKinds.includes(kind)}
+              onClick={() => toggle(hiddenKinds, kind, setHiddenKinds)}
+            >
               <EventKindIcon kind={kind} className="size-3" />
               {kind}
             </FilterChip>
@@ -485,7 +543,11 @@ export default function CalendarPanel({ projects }: { projects: Project[] }) {
 
       {body}
 
-      <CalendarItemModal item={selected} onClose={() => setSelected(null)} onEdit={(item) => setDraft({ mode: 'edit', item })} />
+      <CalendarItemModal
+        item={selected}
+        onClose={() => setSelected(null)}
+        onEdit={(item) => setDraft({ mode: 'edit', item })}
+      />
       <EventFormModal draft={draft} projects={projects} onClose={() => setDraft(null)} onSaved={refreshHome} />
       <GoogleCalendarModal open={googleOpen} onOpenChange={setGoogleOpen} />
     </Card>

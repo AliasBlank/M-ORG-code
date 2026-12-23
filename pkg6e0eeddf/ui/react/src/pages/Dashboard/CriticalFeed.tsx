@@ -105,7 +105,7 @@ function FeedItem({
           'mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full',
           urgent
             ? 'bg-[var(--c3-style-basic-bg-danger)] text-[var(--c3-style-basic-fg-danger)]'
-            : 'bg-[var(--c3-style-basic-bg-secondary)] text-[var(--c3-style-basic-fg-secondary)]'
+            : 'bg-[var(--c3-style-basic-bg-secondary)] text-[var(--c3-style-basic-fg-secondary)]',
         )}
       >
         <Icon aria-hidden="true" className="size-3.5" />
@@ -117,7 +117,9 @@ function FeedItem({
           title="Open in its project"
           className="line-clamp-2 rounded-xs text-left text-c3-bold-label-l2 text-[var(--c3-style-basic-fg-primary)] outline-none hover:underline focus-visible:shadow-[0_0_0_2px_var(--c3-style-shadow-ring-accent)]"
         >
-          {pinned ? <Pin aria-label="Pinned" className="mr-1 inline size-3 text-[var(--c3-style-basic-fg-accent)]" /> : null}
+          {pinned ? (
+            <Pin aria-label="Pinned" className="mr-1 inline size-3 text-[var(--c3-style-basic-fg-accent)]" />
+          ) : null}
           {item.title}
         </button>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-secondary)]">
@@ -129,7 +131,7 @@ function FeedItem({
             <span
               className={cn(
                 deadline && days != null && days < 0 && 'text-[var(--c3-style-basic-fg-danger)]',
-                deadline && days != null && days >= 0 && days <= 2 && 'text-[var(--c3-style-basic-fg-warning)]'
+                deadline && days != null && days >= 0 && days <= 2 && 'text-[var(--c3-style-basic-fg-warning)]',
               )}
             >
               {deadline ? dueLabel(item.occursAt) : `${item.sourceKind} · ${formatRelative(item.occursAt)}`}
@@ -137,7 +139,9 @@ function FeedItem({
           ) : null}
         </span>
         {item.detail ? (
-          <span className="line-clamp-2 text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-secondary)]">{item.detail}</span>
+          <span className="line-clamp-2 text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-secondary)]">
+            {item.detail}
+          </span>
         ) : null}
       </div>
       {/* Row actions appear on hover or focus with a mouse, and stay visible on touch screens. */}
@@ -239,13 +243,20 @@ function AddCriticalModal({
                 <Combobox
                   id="critical-project"
                   className="w-full"
-                  options={projects.map((project) => ({ value: project.id, label: project.name || 'Untitled project' }))}
+                  options={projects.map((project) => ({
+                    value: project.id,
+                    label: project.name || 'Untitled project',
+                  }))}
                   value={projectId}
                   disabled={saving}
                   onValueChange={setProjectId}
                 />
               </InputFrame>
-              <InputFrame className="w-full" label={<label htmlFor="critical-title">Message</label>} required="Required">
+              <InputFrame
+                className="w-full"
+                label={<label htmlFor="critical-title">Message</label>}
+                required="Required"
+              >
                 <Input
                   id="critical-title"
                   value={title}
@@ -255,7 +266,13 @@ function AddCriticalModal({
                 />
               </InputFrame>
               <InputFrame className="w-full" label={<label htmlFor="critical-detail">Details</label>}>
-                <Textarea id="critical-detail" rows={3} value={detail} disabled={saving} onChange={(event) => setDetail(event.target.value)} />
+                <Textarea
+                  id="critical-detail"
+                  rows={3}
+                  value={detail}
+                  disabled={saving}
+                  onChange={(event) => setDetail(event.target.value)}
+                />
               </InputFrame>
               {failure ? (
                 <Alert variant="soft" appearance="destructive">
@@ -269,7 +286,13 @@ function AddCriticalModal({
           </ModalBody>
           <ModalFooter>
             <ModalFooterActions className="gap-2">
-              <Button type="button" variant="outline" appearance="secondary" disabled={saving} onClick={() => onOpenChange(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                appearance="secondary"
+                disabled={saving}
+                onClick={() => onOpenChange(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit" loading={saving}>
@@ -404,7 +427,9 @@ export default function CriticalFeed({ projects }: { projects: Project[] }) {
       )}
 
       {change.isError ? (
-        <span className="text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-danger)]">{errorMessage(change.error)}</span>
+        <span className="text-c3-regular-body-p3 text-[var(--c3-style-basic-fg-danger)]">
+          {errorMessage(change.error)}
+        </span>
       ) : null}
 
       <AddCriticalModal open={addOpen} onOpenChange={setAddOpen} projects={projects} onSaved={refreshHome} />

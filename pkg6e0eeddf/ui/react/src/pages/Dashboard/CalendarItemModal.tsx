@@ -68,7 +68,12 @@ export default function CalendarItemModal({ item, onClose, onEdit }: CalendarIte
         <ModalBody>
           <div className="flex flex-col gap-3 text-c3-regular-body-p2 text-[var(--c3-style-basic-fg-primary)]">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="soft" appearance={item.eventKind === 'Deadline' ? 'danger' : 'secondary'} size="sm" leadingIcon={<EventKindIcon kind={item.eventKind} className="size-3" />}>
+              <Badge
+                variant="soft"
+                appearance={item.eventKind === 'Deadline' ? 'danger' : 'secondary'}
+                size="sm"
+                leadingIcon={<EventKindIcon kind={item.eventKind} className="size-3" />}
+              >
                 {item.eventKind}
               </Badge>
               {item.project ? (
@@ -81,7 +86,10 @@ export default function CalendarItemModal({ item, onClose, onEdit }: CalendarIte
               )}
             </div>
             <span className="inline-flex items-start gap-2">
-              <CalendarDays aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--c3-style-basic-fg-secondary)]" />
+              <CalendarDays
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-[var(--c3-style-basic-fg-secondary)]"
+              />
               <span>
                 {when}
                 <br />
@@ -90,9 +98,17 @@ export default function CalendarItemModal({ item, onClose, onEdit }: CalendarIte
             </span>
             {item.location ? (
               <span className="inline-flex items-start gap-2 break-words">
-                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--c3-style-basic-fg-secondary)]" />
+                <MapPin
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-[var(--c3-style-basic-fg-secondary)]"
+                />
                 {isHttpUrl(item.location) ? (
-                  <a href={item.location} target="_blank" rel="noopener noreferrer" className="min-w-0 break-all text-[var(--c3-style-basic-fg-accent)] hover:underline">
+                  <a
+                    href={item.location}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 break-all text-[var(--c3-style-basic-fg-accent)] hover:underline"
+                  >
                     {item.location}
                   </a>
                 ) : (
@@ -113,7 +129,11 @@ export default function CalendarItemModal({ item, onClose, onEdit }: CalendarIte
         <ModalFooter>
           <ModalFooterActions className="gap-2">
             {projectId ? (
-              <Button variant="outline" appearance="secondary" onClick={() => openProject(item.source === 'Meeting doc' ? 'meetings' : undefined)}>
+              <Button
+                variant="outline"
+                appearance="secondary"
+                onClick={() => openProject(item.source === 'Meeting doc' ? 'meetings' : undefined)}
+              >
                 {item.source === 'Meeting doc' ? 'Open meeting doc' : 'Open project'}
               </Button>
             ) : null}
@@ -124,7 +144,11 @@ export default function CalendarItemModal({ item, onClose, onEdit }: CalendarIte
                   onEdit(item);
                 }}
               >
-                {item.origin === 'Google Calendar' ? (item.project ? 'Change project or label' : 'Assign a project') : 'Edit event'}
+                {item.origin === 'Google Calendar'
+                  ? item.project
+                    ? 'Change project or label'
+                    : 'Assign a project'
+                  : 'Edit event'}
               </Button>
             ) : (
               <Button variant="outline" appearance="secondary" onClick={onClose}>

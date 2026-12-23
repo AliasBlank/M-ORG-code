@@ -226,3 +226,8 @@ export function fromFormDates(values: {
   if (end && end <= start) end = new Date(end.getTime() + DAY_MS);
   return { startsAt: start.toISOString(), endsAt: end ? end.toISOString() : null };
 }
+
+/** The local day an item starts on (all-day dates are stored at UTC midnight). */
+export function itemStartDay(item: Pick<CalendarItem, 'startsAt' | 'endsAt' | 'allDay'>): Date {
+  return fromDayKey(itemDayKeys(item)[0]);
+}

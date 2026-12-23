@@ -49,10 +49,10 @@ export default function MyTodosPanel() {
         ...group,
         tasks: sortTasks(
           (todos.data ?? []).filter((task) => task.status === group.status),
-          'priority'
+          'priority',
         ),
       })).filter((group) => group.tasks.length > 0),
-    [todos.data]
+    [todos.data],
   );
 
   const open = (task: ProjectTask) =>
@@ -85,7 +85,11 @@ export default function MyTodosPanel() {
           </AlertContent>
         </Alert>
       ) : groups.length === 0 ? (
-        <EmptyBlock icon={ListTodo} title="All caught up" description="Nothing is waiting on you. Open a project to add or accept to-dos." />
+        <EmptyBlock
+          icon={ListTodo}
+          title="All caught up"
+          description="Nothing is waiting on you. Open a project to add or accept to-dos."
+        />
       ) : (
         <div className="flex flex-col gap-6">
           {groups.map((group) => (

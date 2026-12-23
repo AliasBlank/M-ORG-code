@@ -32,19 +32,22 @@ import { errorMessage, formatDateTime } from '@/lib/projectFormat';
 import { useGoogleCalendarStatus, useRefreshHome } from '@/pages/Project/projectQueries';
 
 function resultText(result: CalendarSyncResult): string {
-  const parts = [
-    `${result.imported ?? 0} new`,
-    `${result.updated ?? 0} updated`,
-    `${result.removed ?? 0} removed`,
-  ];
+  const parts = [`${result.imported ?? 0} new`, `${result.updated ?? 0} updated`, `${result.removed ?? 0} removed`];
   let text = `Synced: ${parts.join(', ')}.`;
-  if (result.unassigned) text += ` ${result.unassigned} event(s) match no project yet; click one on the calendar to assign it.`;
+  if (result.unassigned)
+    text += ` ${result.unassigned} event(s) match no project yet; click one on the calendar to assign it.`;
   if (result.skipped) text += ` ${result.skipped} entr${result.skipped === 1 ? 'y' : 'ies'} could not be read.`;
   return text;
 }
 
 /** Connects, syncs, or disconnects Google Calendar through the calendar's secret iCal address. */
-export default function GoogleCalendarModal({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export default function GoogleCalendarModal({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { reportError } = useErrorBoundary();
   const status = useGoogleCalendarStatus();
   const refreshHome = useRefreshHome();
@@ -102,7 +105,10 @@ export default function GoogleCalendarModal({ open, onOpenChange }: { open: bool
               <>
                 <ol className="flex list-decimal flex-col gap-1 pl-5 text-[var(--c3-style-basic-fg-secondary)]">
                   <li>Open Google Calendar on the web and go to Settings.</li>
-                  <li>Under &quot;Settings for my calendars&quot;, pick the calendar, then open &quot;Integrate calendar&quot;.</li>
+                  <li>
+                    Under &quot;Settings for my calendars&quot;, pick the calendar, then open &quot;Integrate
+                    calendar&quot;.
+                  </li>
                   <li>Copy the &quot;Secret address in iCal format&quot; and paste it below.</li>
                 </ol>
                 <InputFrame
@@ -150,7 +156,14 @@ export default function GoogleCalendarModal({ open, onOpenChange }: { open: bool
         <ModalFooter>
           {connected ? (
             <ModalFooterTertiary>
-              <Button variant="ghost" appearance="danger" leadingIcon={<Unlink />} loading={working === 'disconnect'} disabled={!!working} onClick={() => run('disconnect')}>
+              <Button
+                variant="ghost"
+                appearance="danger"
+                leadingIcon={<Unlink />}
+                loading={working === 'disconnect'}
+                disabled={!!working}
+                onClick={() => run('disconnect')}
+              >
                 Disconnect
               </Button>
             </ModalFooterTertiary>
@@ -160,11 +173,20 @@ export default function GoogleCalendarModal({ open, onOpenChange }: { open: bool
               Close
             </Button>
             {connected ? (
-              <Button leadingIcon={<RefreshCw />} loading={working === 'sync'} disabled={!!working} onClick={() => run('sync')}>
+              <Button
+                leadingIcon={<RefreshCw />}
+                loading={working === 'sync'}
+                disabled={!!working}
+                onClick={() => run('sync')}
+              >
                 Sync now
               </Button>
             ) : (
-              <Button loading={working === 'connect'} disabled={!!working || !address.trim()} onClick={() => run('connect')}>
+              <Button
+                loading={working === 'connect'}
+                disabled={!!working || !address.trim()}
+                onClick={() => run('connect')}
+              >
                 Connect and import
               </Button>
             )}

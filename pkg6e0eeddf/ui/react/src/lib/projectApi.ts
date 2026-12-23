@@ -49,7 +49,7 @@ const OWNED_PAGE_SIZE = 200;
 
 const PROJECT_LIST_INCLUDE =
   'id, name, description, status, startDate, targetDate, aiSummaryGeneratedAt, emailKeywords, emailSenders, ' +
-  'color, slackChannelCount, meetingDocCount, driveLinkCount, noteCount, sidebarOrder, meta.created';
+  'color, aiSummary, slackChannelCount, meetingDocCount, driveLinkCount, noteCount, sidebarOrder, meta.created';
 
 const PROJECT_DETAIL_INCLUDE = 'this, slackChannelCount, meetingDocCount, driveLinkCount, noteCount';
 

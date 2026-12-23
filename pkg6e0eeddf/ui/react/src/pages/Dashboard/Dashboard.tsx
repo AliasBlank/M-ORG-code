@@ -8,44 +8,35 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { FolderKanban, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { Alert, AlertAppearanceIcon, AlertContent, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
-import { EmptyBlock, LoadingBlock } from '@/components/project/ProjectDisplay';
-import { SectionHeader } from '@/components/project/SectionHeader';
+import { LoadingBlock } from '@/components/project/ProjectDisplay';
 import { errorMessage } from '@/lib/projectFormat';
-import { splitProjects } from '@/lib/projectOrder';
 import NewProjectWizard from '@/pages/NewProject/NewProjectWizard';
 import { useProjects } from '@/pages/Project/projectQueries';
+import BrainSection from './BrainSection';
 import CalendarPanel from './CalendarPanel';
 import CriticalFeed from './CriticalFeed';
 import MyTodosPanel from './MyTodosPanel';
-import ProjectStrip from './ProjectStrip';
 
-/** Home page: the project strip, a calendar of every project, and the critical feed. */
+/**
+ * Home page: the project brain (one region per active project) with the calendar section below it, and the critical
+ * feed and My to-dos beside them.
+ */
 const Dashboard: React.FC = () => {
   const [wizardOpen, setWizardOpen] = useState(false);
   const projectsQuery = useProjects();
   const projects = useMemo(() => projectsQuery.data?.objs ?? [], [projectsQuery.data]);
-  // The strip follows the sidebar: the user's own order, completed projects last.
-  const stripProjects = useMemo(() => {
-    const { open, completed } = splitProjects(projects);
-    return [...open, ...completed];
-  }, [projects]);
+  const activeCount = projects.filter((project) => project.status !== 'Completed').length;
 
-  const newProjectButton = (
-    <Button size="lg" leadingIcon={<Plus />} onClick={() => setWizardOpen(true)}>
-      New project
-    </Button>
-  );
-
-  let content: React.ReactNode;
+  let brainStatus: React.ReactNode = null;
   if (projectsQuery.isLoading) {
-    content = <LoadingBlock label="Loading projects…" />;
+    brainStatus = <LoadingBlock label="Loading projects…" />;
   } else if (projectsQuery.isError) {
-    content = (
+    brainStatus = (
       <Alert variant="soft" appearance="destructive">
         <AlertAppearanceIcon appearance="destructive" />
         <AlertContent>
@@ -54,45 +45,35 @@ const Dashboard: React.FC = () => {
         </AlertContent>
       </Alert>
     );
-  } else if (projects.length === 0) {
-    content = (
-      <EmptyBlock
-        icon={FolderKanban}
-        title="No projects yet"
-        description="Create a project, then connect its Slack channels, meeting docs, Drive links, email rules, and notes. Its deadlines and meetings will show up on the calendar here."
-        action={newProjectButton}
-      />
-    );
-  } else {
-    content = (
-      <>
-        <section aria-labelledby="home-projects" className="flex min-w-0 flex-col gap-4">
-          <SectionHeader
-            title={<span id="home-projects">Projects</span>}
-            description={`${projects.length} project${projects.length === 1 ? '' : 's'}, in your sidebar order. Use the color dot on a card to recolor it.`}
-          />
-          <ProjectStrip projects={stripProjects} />
-        </section>
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
-          <CalendarPanel projects={projects} />
-          {/* On narrow screens what needs attention comes before the calendar. */}
-          <div className="order-first flex min-w-0 flex-col gap-8 xl:order-none">
-            <CriticalFeed projects={projects} />
-            <MyTodosPanel />
-          </div>
-        </div>
-      </>
-    );
   }
 
   return (
     <div className="flex min-h-full min-w-0 flex-col">
       <PageHeader
         title="Home"
-        description="Deadlines, to-dos, and calendars across all your projects."
-        actions={newProjectButton}
+        description="Your projects, deadlines, and to-dos at a glance."
+        actions={
+          <Button size="lg" leadingIcon={<Plus />} onClick={() => setWizardOpen(true)}>
+            New project
+          </Button>
+        }
       />
-      <div className="flex min-w-0 flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{content}</div>
+      <div className="grid min-w-0 grid-cols-1 gap-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
+        <div className="flex min-w-0 flex-col gap-8">
+          <BrainSection
+            projects={projects}
+            activeCount={activeCount}
+            status={brainStatus}
+            onNewProject={() => setWizardOpen(true)}
+          />
+          <CalendarPanel projects={projects} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-8">
+          <CriticalFeed projects={projects} />
+          <MyTodosPanel />
+        </div>
+      </div>
+
       <NewProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} />
     </div>
   );

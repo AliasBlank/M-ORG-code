@@ -100,12 +100,59 @@ See `src/TEMPLATE_SUMMARY.md` for the template's initial state (structure, how t
 
 ## UI pages / routes (`ui/react/src/`)
 
-- `/` → `pages/Dashboard/Dashboard.tsx` (Home): `ProjectStrip.tsx` (cards + `ColorDotPicker` native color
-  input; no "New project" tile, the header button is the only one), `CalendarPanel.tsx` (views, filters persisted via `hooks/useStoredState`, auto-sync
-  Google when >30 min stale, once per session), `EventFormModal.tsx`, `CalendarItemModal.tsx`,
-  `GoogleCalendarModal.tsx` (secret iCal address in a password field → server), `CriticalFeed.tsx` (pinned /
-  upcoming deadlines / marked critical, 7/14/30-day window, Add custom message), `MyTodosPanel.tsx` (cross-project
-  user tasks: Needs review / In progress / To do / Blocked). **New project** →
+- `/` → `pages/Dashboard/Dashboard.tsx` (Home, V9 "project brain"; V11 calendar moved out): left column = brain Card
+  (`BrainMap.tsx`) with the full `CalendarPanel` section below it; right column (xl) = `CriticalFeed` + `MyTodosPanel`.
+  The calendar is no longer part of the brain (cerebellum is decoration) and there is no calendar modal.
+  The project card strip (`ProjectStrip.tsx`) was removed; recolor projects in project Settings.
+  - **3D brain (V12):** `BrainSection.tsx` = the brain Card with a remembered 3D/2D `Tabs` switch
+    (`useStoredState('m-org.brain.view', '3d')`), WebGL check, and an error boundary that falls back to 2D.
+    `Brain3D.tsx` is `React.lazy`-loaded (three.js chunk ≈ 228 KB gzip, only when 3D is shown). Deps:
+    `three@0.170`, `@react-three/fiber@8.18` (React 18), `@types/three@0.170` (no drei).
+    - `lib/brain3d/noise.ts` (seeded simplex 3D + mulberry32). `lib/brain3d/brainModel.ts`: right hemisphere =
+      Icosahedron(1, 72) + `mergeVertices`, shaped (flat medial wall, MIDLINE_GAP 0.045, drooping occipital,
+      temporal bulge), folded by domain-warped noise zero-crossings (+ minor sulci) and deeper central/lateral
+      sulci; per-vertex `lobe` (frontal/parietal/occipital/temporal, boundaries wobbled by noise), `ink` (blurred
+      over vertex neighbors). Left = mirror (z negated, triangle winding swapped). Cerebellum (striped folia) +
+      brain stem. `brainShapes()` is built once and cached. `regionLayout(n)`: n≤1 whole brain; 2 = frontal+temporal
+      | parietal+occipital; 3 = frontal | parietal+occipital | temporal; ≥4 = every lobe ≥1 region, extras by
+      lobe area (largest remainder), lobes split by quantiles along x (occipital along y). Same regions on both
+      hemispheres. `boundary` (blurred) draws region edges as ink; `anchors` per region per hemisphere.
+    - Rendering (R3F, `frameloop="demand"`): `meshToonMaterial` with vertex colors (paper tinted by project
+      color; active 0.92, others 0.28) + 3-step ramp. Dark mode (V13): white ink/outlines, paper #2c4b6e, and
+      `softProjectColor` (saturation ×0.62, lightness lifted to 0.56–0.74) so colors are soft pastels; inverted-hull ink outline (`ShaderMaterial`, BackSide).
+      Idle spin 0.16 rad/s (off for reduced motion / off-screen / while hovering, resumes 2.5 s after drag);
+      drag = yaw free, tilt ±0.32. Labels are HTML divs positioned every frame on the hemisphere copy that faces
+      the camera, faded by facing, and de-overlapped (most visible first). Hover/click via raycast face → region
+      (`event.delta > 6` = drag, ignored); touch = first tap previews. Preview card opens at the side away from
+      the region. sr-only button list gives keyboard/screen-reader access. Shared logic in `brainData.ts`
+      (`useBrainRegions`, `useBrainStats`, `useRegionPreview`, `regionName`), used by both 2D and 3D.
+    - Lint: three.js JSX props need `/* eslint-disable react/no-unknown-property */` around the scene JSX.
+  - `lib/brainGeometry.ts` (V10, line-art redraw after the reference image): our own anatomical ink drawing,
+    viewBox 40 22 920 760. Smooth base shapes (`chain` cubics) → `lumpyOutline` (scalloped gyri bumps on the outer
+    surface only; the lateral sulcus edge stays smooth) → `smoothPath` (Catmull-Rom). `UPPER_POLYGON` (lumpy) is
+    also used for point-in-polygon. Line work = `CEREBRUM_SKELETONS` (+ `_MINOR_`), `TEMPORAL_SKELETONS` (+ minor)
+    run through `meander` (seeded two-wave wiggle) plus hooked side `branches`; `CEREBELLUM_FOLIA` (11 parallel
+    arcs); `BRAIN_STEM_LINES`. All randomness via seeded mulberry32 `random(seed)` → identical every load.
+    `brainRegions(n)`: fan from (480,640) over 188°→-8°, boundaries at **equal area** (lazy polar area table);
+    inner boundaries are winding `seamLine`s (drawn as ink seams); outer edge an arc; label on the centerline,
+    rotated along it when n > 5. Exports `BrainStroke {d,width}`, `BrainRegion {path, seam, label, labelAngle,
+    labelWidth, labelThickness}`.
+  - `BrainMap.tsx`: open projects in sidebar order (`splitProjects`), max 10 regions (9 + "+N more"), 0 projects →
+    one "Add your first project" region (opens wizard). Regions are `<g role="button" tabIndex=0>`: mouse hover
+    previews / click opens; touch/pen first tap previews, second opens; focus previews, Enter opens, Esc closes.
+    Preview card (sm+: absolute, centered on the region's x, just below the lateral sulcus `SULCUS_Y`; calendar
+    card above the cerebellum; mobile: below the drawing) stays open while the pointer moves into it
+    (HIDE_DELAY_MS 260). Data: `useProjects` (list include now has `aiSummary`), `useMyTodos` (open/review counts
+    per project), `useCriticalItems(30)` (earliest Deadline/Project target per project), `useCalendar(today,+30d)`.
+    Labels wrap to 2 lines (horizontal) and pick dark/white text via `isLightColor` (lib/projectColors).
+  - `BrainPreviews.tsx`: `ProjectPreview` (status, target, next deadline (red if overdue), to-dos, AI summary excerpt,
+    Open project / To-dos), `MoreProjectsPreview`.
+  - SVG layers (bottom → top): stem, cerebellum paper + folia + outline, temporal paper + sulci +
+    outline, project region fills (`<g role=button>`), cerebrum sulci + seams (clipped) + outline, then ALL labels
+    (pointer-events none, so hover hits the fills).
+  - Colors: `styles/brain.css` — ink on paper: light = navy ink #0b1f36 on white; dark (V13) = white ink on navy,
+    project colors first mixed 55% with #c9d6e6 (softened), tint 40% / active 68%, white glow.
+    Region fill = `color-mix(project color 30%, paper)`, active 64% + glow, others fade to .55. Labels `.brain-map__label` = ink fill with a 9px paper halo (`paint-order: stroke`).
   `pages/NewProject/NewProjectWizard.tsx` (5 steps; step 1 has ColorField, step 4 adds calendar keywords).
   Date helpers: `lib/calendarDates.ts`; colors: `lib/projectColors.ts` (`projectColorStyle` sets
   `--project-color`, the only inline style — user data); `lib/eventKinds.ts`; `components/project/ProjectColor.tsx`
@@ -203,4 +250,8 @@ See `src/TEMPLATE_SUMMARY.md` for the template's initial state (structure, how t
 - React 18.3: vendored UI components assume React 19 refs — avoid `asChild` with `Button` inside Radix
   triggers that need a DOM ref (Tooltip/Popover). Modal overlay logs a harmless ref warning.
 - `InputFrame` defaults to `w-72`; pass `className="w-full"`. `Header`/`Container` subtitles truncate to one line.
-- Playwright browser is not signed in: `/api/8/...` returns 401, so data views can only be backend-verified.
+- Playwright browser is not signed in: `/api/8/...` returns 401. For visual checks, fetch real data with
+  `runJsOnLiveApp` (`.toJson()`; Java lists come back as {"0":…} objects — normalize to arrays) and serve it with
+  `page.route('**/api/8/**')` (match `url.split('?')[0].endsWith('/api/8/<Type>/<action>')`).
+- Vite gotcha: writing a file non-atomically (python open/write, then prettier) can make the dev server cache an
+  EMPTY module ("does not provide an export named …"). Fix: `touch` the file again.

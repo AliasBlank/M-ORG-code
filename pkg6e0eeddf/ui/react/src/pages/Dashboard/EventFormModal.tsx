@@ -36,9 +36,7 @@ import { C3_TYPES, createRecord, removeRecord, updateRecord } from '@/lib/projec
 import { blankToNull, errorMessage } from '@/lib/projectFormat';
 
 /** What the event form starts from: an existing event item, or defaults for a new one. */
-export type EventDraft =
-  | { mode: 'new'; date: string; projectId?: string }
-  | { mode: 'edit'; item: CalendarItem };
+export type EventDraft = { mode: 'new'; date: string; projectId?: string } | { mode: 'edit'; item: CalendarItem };
 
 interface FormState {
   title: string;
@@ -112,7 +110,8 @@ export default function EventFormModal({ draft, projects, onClose, onSaved }: Ev
 
   const isEdit = draft?.mode === 'edit';
   const fromGoogle = draft?.mode === 'edit' && draft.item.origin === 'Google Calendar';
-  const update = (patch: Partial<FormState>) => setForm((previous) => (previous ? { ...previous, ...patch } : previous));
+  const update = (patch: Partial<FormState>) =>
+    setForm((previous) => (previous ? { ...previous, ...patch } : previous));
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -126,7 +125,10 @@ export default function EventFormModal({ draft, projects, onClose, onSaved }: Ev
     try {
       const project = form.projectId ? { id: form.projectId } : null;
       if (fromGoogle && draft.mode === 'edit' && draft.item.eventId) {
-        await updateRecord(C3_TYPES.event, { id: draft.item.eventId, project, eventKind: form.kind }, ['project', 'eventKind']);
+        await updateRecord(C3_TYPES.event, { id: draft.item.eventId, project, eventKind: form.kind }, [
+          'project',
+          'eventKind',
+        ]);
       } else {
         const fields = {
           name: form.title.trim(),
@@ -240,13 +242,21 @@ export default function EventFormModal({ draft, projects, onClose, onSaved }: Ev
                       label="All day"
                     />
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                      <InputFrame className="w-full" label={<label htmlFor="event-date">{form.allDay ? 'First day' : 'Date'}</label>}>
+                      <InputFrame
+                        className="w-full"
+                        label={<label htmlFor="event-date">{form.allDay ? 'First day' : 'Date'}</label>}
+                      >
                         <Input
                           id="event-date"
                           type="date"
                           value={form.date}
                           disabled={saving}
-                          onChange={(event) => update({ date: event.target.value, endDate: event.target.value > form.endDate ? event.target.value : form.endDate })}
+                          onChange={(event) =>
+                            update({
+                              date: event.target.value,
+                              endDate: event.target.value > form.endDate ? event.target.value : form.endDate,
+                            })
+                          }
                         />
                       </InputFrame>
                       {form.allDay ? (
@@ -307,7 +317,9 @@ export default function EventFormModal({ draft, projects, onClose, onSaved }: Ev
                   <Alert variant="soft" appearance="info">
                     <AlertAppearanceIcon appearance="info" />
                     <AlertContent>
-                      <AlertDescription>Deadlines appear in the critical feed as their date approaches.</AlertDescription>
+                      <AlertDescription>
+                        Deadlines appear in the critical feed as their date approaches.
+                      </AlertDescription>
                     </AlertContent>
                   </Alert>
                 ) : null}

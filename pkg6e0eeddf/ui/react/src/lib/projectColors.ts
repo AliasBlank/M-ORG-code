@@ -66,3 +66,15 @@ export function nextProjectColor(projects: Pick<Project, 'color'>[]): string {
   const used = new Set(projects.map((project) => project.color?.toLowerCase()));
   return PROJECT_COLOR_SUGGESTIONS.find((color) => !used.has(color)) ?? PROJECT_COLOR_SUGGESTIONS[projects.length % 12];
 }
+
+/** Whether a `#rrggbb` color is light enough that dark text reads better on it than white text. */
+export function isLightColor(color: string): boolean {
+  if (!isHexColor(color)) return true;
+  const channel = (offset: number) => {
+    const value = parseInt(color.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  // Contrast with white vs. with Michigan Blue (luminance ≈ 0.02).
+  return (luminance + 0.05) / 0.07 > 1.05 / (luminance + 0.05);
+}
