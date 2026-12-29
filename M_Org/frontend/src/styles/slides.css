@@ -1,0 +1,41 @@
+/*
+ * Presentation deck colors for the Documentation page. The deck is always drawn maize-on-navy (like a projected
+ * slide), whichever app theme is active, so it uses its own variables instead of the light/dark `--c3-style-*`
+ * tokens. Project colors in the slide mock-ups come from the app's suggested project palette.
+ */
+
+.slide-deck {
+  --deck-navy: var(--michigan-blue);
+  --deck-navy-deep: var(--michigan-blue-deep);
+  --deck-maize: var(--michigan-maize);
+  --deck-ink: #ffffff;
+  --deck-muted: #b9c7d8;
+  --deck-surface: rgb(255 255 255 / 0.06);
+  --deck-surface-strong: rgb(255 255 255 / 0.11);
+  --deck-line: rgb(255 255 255 / 0.14);
+
+  --deck-sky: #2f65a7;
+  --deck-teal: #00b2a9;
+  --deck-orange: #d86018;
+  --deck-plum: #702082;
+  --deck-red: #e0533d;
+}
+
+/* Soft maize glow and a faint grid behind every slide. */
+.slide-deck__stage {
+  background-color: var(--deck-navy);
+  background-image:
+    radial-gradient(60% 80% at 100% 0%, rgb(255 203 5 / 0.16), transparent 60%),
+    radial-gradient(50% 70% at 0% 100%, rgb(47 101 167 / 0.35), transparent 60%),
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    4cqw 4cqw,
+    4cqw 4cqw;
+}
+
+.slide-deck:fullscreen {
+  background: #000;
+}

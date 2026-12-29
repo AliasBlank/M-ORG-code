@@ -1,0 +1,181 @@
+/*
+ * Michigan maize-and-blue theme, plus the app's type-scale and spacing polish.
+ *
+ * tokens.css is generated from Figma and must not be hand-edited, so the app re-themes the Layer-1 theme variables
+ * here. They feed every `--c3-style-basic-*` token, so all design-system components (buttons, tabs, cards, inputs,
+ * badges, side navigation) pick up the new colors in both modes. This file is imported after tokens.css and is not
+ * in a cascade layer, so it wins over the generated defaults and over Tailwind utilities.
+ *
+ *   Michigan Blue  #00274C — primary fills and accent text in light mode; the surfaces of dark mode
+ *   Maize          #FFCB05 — highlights in light mode; primary fills, accent text, and selection in dark mode
+ */
+
+:root {
+  --michigan-blue: #00274c;
+  --michigan-blue-soft: #e6ecf3;
+  --michigan-blue-deep: #001a33;
+  --michigan-maize: #ffcb05;
+  --michigan-maize-soft: #fff6cc;
+
+  /* ---- Light mode: white cards on a faintly blue page, navy accents, maize highlights. ---- */
+  --theme-basic-bg-page: #f3f6fa;
+  --theme-basic-bg-primary: #ffffff;
+  --theme-basic-bg-secondary: #eef2f7;
+  --theme-basic-bg-input: #ffffff;
+  --theme-basic-border-border: #dbe2ea;
+  --theme-basic-border-input: #c3cdd9;
+  --theme-basic-fg-secondary: #4d5b6c;
+
+  --theme-basic-fg-accent: var(--michigan-blue);
+  --theme-basic-fg-accent-inverse: var(--michigan-maize);
+  --theme-basic-bg-accent: var(--michigan-maize-soft);
+  --theme-basic-bg-accent-inverse: var(--michigan-blue);
+
+  /* Info reads as Michigan's secondary blue rather than sky. */
+  --theme-basic-fg-info: #2f65a7;
+  --theme-basic-bg-info: #e7eef8;
+  --theme-basic-bg-info-inverse: #2f65a7;
+
+  /* ---- Dark mode: Michigan Blue surfaces, maize accents. ---- */
+  --theme-basic-bg-page-dark: #00142a;
+  --theme-basic-bg-primary-dark: #00203f;
+  --theme-basic-bg-secondary-dark: #062b52;
+  --theme-basic-bg-input-dark: #04264a;
+  --theme-basic-bg-overlay-dark: #000c1a;
+  --theme-basic-bg-neutral-dark: #1d4470;
+  --theme-basic-border-border-dark: #173c64;
+  --theme-basic-border-input-dark: #2b5381;
+  --theme-basic-border-ring-dark: #3d6c9f;
+  --theme-basic-fg-secondary-dark: #a9bacd;
+  --theme-basic-fg-neutral-dark: #c6d3e1;
+
+  --theme-basic-fg-accent-dark: var(--michigan-maize);
+  --theme-basic-fg-accent-inverse-dark: var(--michigan-blue);
+  --theme-basic-bg-accent-dark: #123f6e;
+  --theme-basic-bg-accent-inverse-dark: var(--michigan-maize);
+
+  --theme-basic-fg-info-dark: #9cc3f0;
+  --theme-basic-bg-info-dark: #0f3a68;
+  --theme-basic-bg-info-inverse-dark: #9cc3f0;
+
+  /* Selection tints in maize. */
+  --theme-opacity-accent-0: rgb(255 203 5 / 0);
+  --theme-opacity-accent-10: rgb(255 203 5 / 0.28);
+  --theme-opacity-accent-20: rgb(255 203 5 / 0.38);
+  --theme-opacity-accent-30: rgb(255 203 5 / 0.48);
+  --theme-opacity-accent-40: rgb(255 203 5 / 0.58);
+  --theme-opacity-accent-50: rgb(255 203 5 / 0.68);
+  --theme-opacity-accent-60: rgb(255 203 5 / 0.9);
+  --theme-opacity-accent-dark-0: rgb(255 203 5 / 0);
+  --theme-opacity-accent-dark-10: rgb(255 203 5 / 0.16);
+  --theme-opacity-accent-dark-20: rgb(255 203 5 / 0.24);
+  --theme-opacity-accent-dark-30: rgb(255 203 5 / 0.32);
+  --theme-opacity-accent-dark-40: rgb(255 203 5 / 0.42);
+  --theme-opacity-accent-dark-50: rgb(255 203 5 / 0.52);
+  --theme-opacity-accent-dark-60: rgb(255 203 5 / 0.85);
+
+  /* Focus rings: maize on white is too faint to see (about 1.5:1), so light mode rings in blue. */
+  --c3-style-shadow-ring-accent: rgb(0 39 76 / 0.55);
+}
+
+.dark {
+  --c3-style-shadow-ring-accent: rgb(255 203 5 / 0.85);
+  /* Maize at low opacity turns olive over navy, so dark-mode selection is a lighter blue instead. */
+  --c3-style-basic-bg-selected: #123f6e;
+}
+
+/*
+ * The top bar is Michigan Blue with maize type in both modes. Overriding the surface and text tokens on this one
+ * element re-colors everything the TopNavBar draws inside it.
+ */
+.michigan-topbar {
+  --c3-style-basic-bg-primary: var(--michigan-blue);
+  --c3-style-basic-fg-primary: var(--michigan-maize);
+  --c3-style-basic-fg-secondary: var(--michigan-blue-soft);
+  --c3-style-basic-border-border: var(--michigan-maize);
+  border-bottom-width: 3px;
+}
+
+/* The Block M is wider than the bar's square 20px logo slot. */
+.michigan-topbar [data-slot='top-nav-bar-logo'] svg {
+  width: 28px;
+  height: 20px;
+}
+
+.michigan-topbar .top-nav-bar__brand {
+  letter-spacing: 0.02em;
+}
+
+.dark .michigan-topbar {
+  --c3-style-basic-bg-primary: var(--michigan-blue-deep);
+}
+
+/* Selected side-nav row: maize text on a blue tint in dark mode, with a maize edge in both modes. */
+.side-nav-panel-v2-item[data-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--michigan-maize);
+}
+
+.dark .side-nav-panel-v2-item[data-selected='true'] {
+  color: var(--michigan-maize);
+}
+
+/* ---- Type scale: page titles at 28px and section titles at 20px, with subtitles that wrap. ---- */
+
+.page-header {
+  padding-top: var(--c3-style-spacing-24);
+}
+
+.page-header .page-header__title-group {
+  padding-bottom: 20px;
+}
+
+.page-header .header__title {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.page-header .header__subtitle,
+[data-slot='container'] .header__subtitle {
+  margin-top: 4px;
+  max-width: 72ch;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  color: var(--c3-style-basic-fg-secondary);
+}
+
+.c3-container__header .header__title {
+  font-size: var(--text-c3-bold-heading-h3);
+  line-height: var(--text-c3-bold-heading-h3--line-height);
+  font-weight: 600;
+}
+
+/* ---- Small screens: 16px gutters, titles that wrap, header actions under the title. ---- */
+@media (max-width: 639px) {
+  .page-header .page-header__breadcrumbs,
+  .page-header .page-header__title-group,
+  .page-header .page-header__content,
+  .page-header .page-header__tabs {
+    padding-inline: var(--c3-style-spacing-16);
+  }
+
+  .page-header [data-slot='header'] {
+    flex-wrap: wrap;
+  }
+
+  .page-header .header__title {
+    font-size: 22px;
+    line-height: 28px;
+    white-space: normal;
+  }
+
+  .page-header .header__actions {
+    width: 100%;
+  }
+
+  .c3-container__header [data-slot='header'] {
+    flex-wrap: wrap;
+  }
+}

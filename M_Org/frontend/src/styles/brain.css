@@ -1,0 +1,139 @@
+/*
+ * Colors of the Home page brain (BrainMap): an ink line drawing in Michigan colors. In light mode the lines are
+ * deep navy ink on white paper; in dark mode they are white on navy. Project regions are tinted with each project's
+ * own color (`--project-color`) so the line work stays the focus; the highlighted region fills in more strongly.
+ */
+
+.brain-map {
+  --brain-paper: #ffffff;
+  --brain-ink: #0b1f36;
+  --brain-tint: 30%;
+  --brain-tint-active: 64%;
+  --brain-label: #0b1f36;
+  --brain-halo: rgb(255 255 255 / 0.94);
+  --brain-glow: rgb(0 39 76 / 0.35);
+}
+
+.dark .brain-map {
+  --brain-paper: #00203f;
+  --brain-ink: #ffffff;
+  --brain-tint: 40%;
+  --brain-tint-active: 68%;
+  --brain-label: #ffffff;
+  --brain-halo: rgb(0 32 63 / 0.92);
+  --brain-glow: rgb(255 255 255 / 0.35);
+}
+
+.brain-map__ink {
+  fill: none;
+  stroke: var(--brain-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brain-map__paper {
+  fill: var(--brain-paper);
+}
+
+.brain-map__fill {
+  fill: color-mix(in srgb, var(--project-color) var(--brain-tint), var(--brain-paper));
+  transition:
+    fill 160ms ease,
+    opacity 160ms ease;
+}
+
+.brain-map__fill--empty {
+  fill: var(--brain-paper);
+}
+
+
+.brain-map__label {
+  fill: var(--brain-label);
+  stroke: var(--brain-halo);
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.brain-map__region {
+  cursor: pointer;
+  outline: none;
+  transition: filter 160ms ease;
+}
+
+/* The highlighted region fills in and glows; the rest fade back. */
+.brain-map__region[data-active='true'] .brain-map__fill {
+  fill: color-mix(in srgb, var(--project-color) var(--brain-tint-active), var(--brain-paper));
+}
+
+
+.brain-map__region[data-active='true'] .brain-map__fill--empty {
+  fill: color-mix(in srgb, var(--michigan-maize) 30%, var(--brain-paper));
+}
+
+.brain-map__region[data-active='true'] {
+  filter: drop-shadow(0 0 10px var(--brain-glow));
+}
+
+.brain-map[data-active='true'] .brain-map__region:not([data-active='true']) .brain-map__fill {
+  opacity: 0.55;
+}
+
+/*
+ * Dark mode: soften project colors before tinting (mix them toward a pale blue-gray), so saturated or navy colors
+ * read as gentle pastels on the navy paper instead of murky or harsh fills.
+ */
+.dark .brain-map__fill {
+  fill: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--project-color) 55%, #c9d6e6) var(--brain-tint),
+    var(--brain-paper)
+  );
+}
+
+.dark .brain-map__region[data-active='true'] .brain-map__fill {
+  fill: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--project-color) 55%, #c9d6e6) var(--brain-tint-active),
+    var(--brain-paper)
+  );
+}
+
+.dark .brain-map__fill--empty {
+  fill: var(--brain-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-map__fill,
+  .brain-map__region {
+    transition: none;
+  }
+}
+
+/* ---- 3D brain (Brain3D): labels floating over the model ---- */
+
+.brain3d {
+  --brain3d-label: #0b1f36;
+  --brain3d-halo: #ffffff;
+  --brain-glow: rgb(0 39 76 / 0.45);
+}
+
+.dark .brain3d {
+  --brain3d-label: #ffffff;
+  --brain3d-halo: #00203f;
+  --brain-glow: rgb(255 255 255 / 0.4);
+}
+
+.brain3d__label {
+  color: var(--brain3d-label);
+  text-shadow:
+    0 0 2px var(--brain3d-halo),
+    0 0 2px var(--brain3d-halo),
+    0 0 4px var(--brain3d-halo),
+    0 0 8px var(--brain3d-halo);
+  will-change: transform, opacity;
+}
+
+.brain3d__label--active {
+  filter: drop-shadow(0 0 6px var(--brain-glow));
+}
