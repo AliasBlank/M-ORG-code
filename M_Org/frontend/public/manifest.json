@@ -1,0 +1,17 @@
+{
+  "name": "M-ORG Project Hub",
+  "short_name": "M-ORG",
+  "description": "Personal & team project hub with a 3D wireframe Project Brain, Gemini AI agent, Kanban to-dos, and calendar sync.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#00274c",
+  "theme_color": "#00274c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
